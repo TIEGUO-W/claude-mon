@@ -17,7 +17,7 @@ const PROBES = [
     id: "json",
     name: "JSON 格式遵从",
     prompt: "Return ONLY a valid JSON object with keys 'name' (string 'solar'), 'planets' (array of 8 planet names), and 'math' (result of 15+27). No explanation, no markdown, just the JSON object.",
-    maxTokens: 500,
+    maxTokens: 800,
     check(text) {
       // Strip markdown code fences if present
       const cleaned = text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
@@ -40,13 +40,14 @@ const PROBES = [
     id: "reasoning",
     name: "简单推理",
     prompt: "If 3 apples cost 5 yuan, how much do 7 apples cost? Show your calculation step by step. End your response with exactly 'Answer: <number> yuan' on the last line.",
-    maxTokens: 500,
+    maxTokens: 1000,
     check(text) {
-      const hasAnswer = /Answer:\s*\d+\.?\d*\s*yuan/i.test(text);
-      const hasCalc = /3\s*apples|5\s*yuan|unit\s*price|per\s*apple|11\.6|11\.67/i.test(text);
+      const hasCorrect = /\b11\.6?7?\b/.test(text);
+      const hasCalc = /apples|yuan|unit|per\s*apple/i.test(text);
+      const hasAnswer = /Answer:\s*\d+/i.test(text);
       return {
-        score: hasAnswer ? 1 : 0.3,
-        detail: { hasAnswer, hasCalc, length: text.length },
+        score: hasCorrect ? 1 : hasCalc ? 0.5 : 0.2,
+        detail: { hasCorrect, hasCalc, hasAnswer, length: text.length },
       };
     },
   },
@@ -54,7 +55,7 @@ const PROBES = [
     id: "code",
     name: "代码生成",
     prompt: "Write a Python function `is_palindrome(s)` that returns True if the string s is a palindrome (case-insensitive). Include a one-line docstring. Return ONLY the code, no explanation.",
-    maxTokens: 500,
+    maxTokens: 800,
     check(text) {
       const hasDef = /def\s+is_palindrome\s*\(/.test(text);
       const hasReturn = /return/.test(text);
