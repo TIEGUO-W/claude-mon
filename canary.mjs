@@ -190,20 +190,27 @@ function getSummary() {
   const probeStats = {};
   for (const r of recent) {
     if (!probeStats[r.probeId]) {
-      probeStats[r.probeId] = { id: r.probeId, name: r.probeName, total: 0, ok: 0, scores: [], avgLatency: 0, avgLen: 0, avgThink: 0 };
+      probeStats[r.probeId] = { id: r.probeId, name: r.probeName, total: 0, ok: 0, scores: [], latencies: [], lens: [], thinks: [], latestScore: 0, latestLatency: 0, latestLen: 0, latestThink: 0, latestTs: 0 };
     }
     const s = probeStats[r.probeId];
     s.total++;
     if (r.ok) s.ok++;
     s.scores.push(r.score);
-    s.avgLatency += r.latencyMs;
-    s.avgLen += r.responseLen;
-    s.avgThink += r.thinkingLen;
+    s.latencies.push(r.latencyMs);
+    s.lens.push(r.responseLen);
+    s.thinks.push(r.thinkingLen);
+    if (r.ts >= s.latestTs) {
+      s.latestTs = r.ts;
+      s.latestScore = Math.round(r.score * 100);
+      s.latestLatency = r.latencyMs;
+      s.latestLen = r.responseLen;
+      s.latestThink = r.thinkingLen;
+    }
   }
   for (const s of Object.values(probeStats)) {
-    s.avgLatency = Math.round(s.avgLatency / s.total);
-    s.avgLen = Math.round(s.avgLen / s.total);
-    s.avgThink = Math.round(s.avgThink / s.total);
+    s.avgLatency = Math.round(s.latencies.reduce((a,b)=>a+b,0) / s.total);
+    s.avgLen = Math.round(s.lens.reduce((a,b)=>a+b,0) / s.total);
+    s.avgThink = Math.round(s.thinks.reduce((a,b)=>a+b,0) / s.total);
     s.avgScore = Math.round(s.scores.reduce((a, b) => a + b, 0) / s.scores.length * 100);
   }
 

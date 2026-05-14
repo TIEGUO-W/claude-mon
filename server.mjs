@@ -315,12 +315,12 @@ function updateBanner(c) {
   const banner = document.getElementById('banner');
   const text = document.getElementById('bannerText');
   const time = document.getElementById('bannerTime');
-  const avgScore = c?.probes?.length
-    ? c.probes.reduce((s,p) => s + p.avgScore, 0) / c.probes.length
+  const liveScore = c?.probes?.length
+    ? Math.round(c.probes.reduce((s,p) => s + p.latestScore, 0) / c.probes.length)
     : 100;
-  const [cls, msg, dotCls] = bannerStatus(avgScore);
+  const [cls, msg, dotCls] = bannerStatus(liveScore);
   banner.className = cls + ' backdrop-blur-sm border-b border-white/10 px-6 py-3 flex items-center gap-3 text-sm transition-all duration-700';
-  text.innerHTML = msg + ' · 金丝雀 ' + Math.round(avgScore) + '%';
+  text.innerHTML = msg + ' · 金丝雀 ' + liveScore + '%';
   const lastProbe = c?.latest?.[0];
   time.textContent = lastProbe ? '最后探测 ' + new Date(lastProbe.ts).toLocaleTimeString('zh-CN') : '';
 }
@@ -336,27 +336,27 @@ function updateCards(s, c) {
   document.getElementById('vIn').textContent = fmt(s.totalIn);
   document.getElementById('vOut').textContent = fmt(s.totalOut);
 
-  const avgScore = c?.probes?.length
-    ? Math.round(c.probes.reduce((s2,p) => s2 + p.avgScore, 0) / c.probes.length)
+  const liveScore = c?.probes?.length
+    ? Math.round(c.probes.reduce((s2,p) => s2 + p.latestScore, 0) / c.probes.length)
     : null;
   const elScore = document.getElementById('vScore');
-  if (avgScore !== null) {
-    elScore.innerHTML = '<span class="' + scoreCls(avgScore) + '">' + avgScore + '</span><span class="text-sm text-slate-400 ml-1">%</span>';
+  if (liveScore !== null) {
+    elScore.innerHTML = '<span class="' + scoreCls(liveScore) + '">' + liveScore + '</span><span class="text-sm text-slate-400 ml-1">%</span>';
   } else {
     elScore.innerHTML = '<span class="text-base text-slate-600">等待中</span>';
   }
 
-  const avgLat = c?.probes?.length
-    ? Math.round(c.probes.reduce((s2,p) => s2 + p.avgLatency, 0) / c.probes.length)
+  const liveLat = c?.probes?.length
+    ? Math.round(c.probes.reduce((s2,p) => s2 + p.latestLatency, 0) / c.probes.length)
     : null;
-  document.getElementById('vLat').textContent = avgLat !== null ? fmtMs(avgLat) : '-';
+  document.getElementById('vLat').textContent = liveLat !== null ? fmtMs(liveLat) : '-';
 }
 
 function updateGauge(c) {
   const inst = initChart('chartGauge');
   if (!inst) return;
-  const avgScore = c?.probes?.length
-    ? Math.round(c.probes.reduce((s,p) => s + p.avgScore, 0) / c.probes.length)
+  const liveScore = c?.probes?.length
+    ? Math.round(c.probes.reduce((s,p) => s + p.latestScore, 0) / c.probes.length)
     : 100;
   inst.setOption({
     ...eBase(),
@@ -380,7 +380,7 @@ function updateGauge(c) {
         fontWeight: 'bold',
         offsetCenter: [0, '60%']
       },
-      data: [{ value: avgScore }]
+      data: [{ value: liveScore }]
     }]
   }, true);
 }
@@ -452,7 +452,7 @@ function updateCanarySection(c) {
     const trendUp = trend.length >= 2 && trend[trend.length-1] > trend[trend.length-2];
     const trendDown = trend.length >= 2 && trend[trend.length-1] < trend[trend.length-2];
     const arrow = trendUp ? '↗' : trendDown ? '↘' : '→';
-    const pct = Math.round(p.avgScore);
+    const pct = Math.round(p.latestScore);
     const sparkId = 'spark_' + p.id;
 
     // Sparkline rendered after DOM insertion
@@ -480,8 +480,8 @@ function updateCanarySection(c) {
       + '</div>'
       + '<div class="text-2xl font-bold ' + scoreCls(pct) + '">' + pct + '<span class="text-sm">%</span></div>'
       + '<div class="flex justify-between text-xs text-slate-600 mt-1">'
-      + '<span>' + fmtMs(p.avgLatency) + '</span>'
-      + '<span class="text-purple-400">思考 ' + fmt(p.avgThink||0) + '</span>'
+      + '<span>' + fmtMs(p.latestLatency) + '</span>'
+      + '<span class="text-purple-400">思考 ' + fmt(p.latestThink||0) + '</span>'
       + '</div>'
       + '<div id="' + sparkId + '" style="width:100%;height:32px;margin-top:4px"></div>'
       + '</div>';
@@ -492,7 +492,7 @@ function updateCanarySection(c) {
   if (radarInst && c.probes.length) {
     const maxVals = { json: 100, reasoning: 100, code: 100 };
     const vals = {};
-    for (const p of c.probes) vals[p.id] = Math.round(p.avgScore);
+    for (const p of c.probes) vals[p.id] = Math.round(p.latestScore);
     radarInst.setOption({
       ...eBase(),
       grid: { top: 0, right: 0, bottom: 0, left: 0 },
