@@ -1,0 +1,12 @@
+{
+  "name": "claude-mon",
+  "version": "0.1.0",
+  "description": "Zero-config LLM observability for Claude Code — monitors API quality via transcript parsing and canary probes",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "keywords": ["claude-code", "llm", "observability", "monitoring", "deepseek", "canary"],
+  "license": "MIT"
+}
