@@ -218,9 +218,11 @@ function getSummary() {
   const latestTs = recent[recent.length - 1]?.ts || 0;
   const latest = recent.filter(r => r.ts === latestTs || r.ts >= latestTs - 5000);
 
-  // History for charts (aggregate by probe run — group by 5-min buckets)
+  // History for charts (last 24h only, grouped by probe interval)
+  const cutoff = Date.now() - 24 * 3600000;
   const buckets = new Map();
   for (const r of history) {
+    if (r.ts < cutoff) continue;
     const key = Math.floor(r.ts / INTERVAL_MS);
     if (!buckets.has(key)) {
       buckets.set(key, { ts: key * INTERVAL_MS, probes: {}, avgScore: 0, avgLatency: 0, count: 0 });
